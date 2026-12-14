@@ -1,6 +1,6 @@
 # 涩谷夜行 · Shibuya Crossing
 
-[**点击走进涩谷**](https://chin-usen.github.io/shibuya-crossing/)　·　[下载单文件离线版](https://github.com/Chin-usen/shibuya-crossing/raw/refs/heads/main/docs/index.html)
+[**点击走进涩谷**](https://asagawa-jp.github.io/shibuya-crossing/)　·　[下载单文件离线版](https://github.com/Asagawa-jp/shibuya-crossing/raw/refs/heads/main/docs/index.html)
 
 ![在 3D 场景里走到路口另一侧，看向涩谷站前的夜景](docs/night.jpg)
 
@@ -60,4 +60,4 @@ python3 research/check_motion.py
 - 游戏采用作者拍摄的现场录音，屏幕画面包含从实拍校正的广告和三张经 AI 辅助重绘的画面。同晚拍摄的其他角度也用于参考。素材来源与适用范围见 [素材说明](assets/README.md)。
 - 上述代码许可不涵盖录音、广告图像、游戏截图、商标或第三方作品。它们在场景中用于呈现街景。重新发布或制作衍生项目时，请核对相关权利或替换为自己的素材。
 
-**English** · Explore a playable reconstruction of a Tokyo street at night. [Play in your browser](https://chin-usen.github.io/shibuya-crossing/) or open `docs/index.html` offline. Move with WASD, look with the mouse, and press P for the 25-second camera replay. The code is MIT-licensed. Media and third-party artwork are excluded.
+**English** · Explore a playable reconstruction of a Tokyo street at night. [Play in your browser](https://asagawa-jp.github.io/shibuya-crossing/) or open `docs/index.html` offline. Move with WASD, look with the mouse, and press P for the 25-second camera replay. The code is MIT-licensed. Media and third-party artwork are excluded.
