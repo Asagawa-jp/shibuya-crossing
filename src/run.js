@@ -44,5 +44,12 @@ function draw(t,kind='shot',s=t){
  renderer.info.reset();if(finish)finish.draw();else renderer.render(scene,camera)
 }
 if(isTest)window.inspectScene={signPlanes,litFaces,sim(t,walking=true){if(walking==='district')setView(...neighbourhood(t-9.16));else if(walking==='lantern')setView(...nightRoute(t-9.16));else if(walking)tour(t-9.16);else shot(t);flowCheck.step(t);return [camera.position.x,-camera.position.z]},project(p){return new T.Vector3(p[0],p[1],-p[2]).project(camera).toArray()},canStand};
+if(isTest)window.inspectScene.screens=()=>{
+ const out={},inside=(b,t)=>b.tex&&b.tex[0]>=t[0]-1e-6&&b.tex[2]<=t[2]+1e-6&&b.tex[1]>=t[1]-1e-6&&b.tex[3]<=t[3]+1e-6;
+ for(let name of ['bloom','mint','tea'])out[name]=signPlanes.filter(b=>inside(b,ads[name])).map(b=>({a:b.a,b:b.b,c:b.c,d:b.d,tex:b.tex}));
+ out.led=[];
+ scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.uniforms&&o.material.uniforms.reel){let p=o.geometry.attributes.position,q=[];for(let i=0;i<p.count;i++){let v=new T.Vector3().fromBufferAttribute(p,i);o.localToWorld(v);q.push([v.x,v.y,-v.z])}out.led.push({corners:q,rows:o.material.uniforms.reel.value.image.height/400})}});
+ return out
+};
 draw(0);window.demo={draw,info:()=>({triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,textureRows:ay+ah,additionalRows:extraRows.reduce((n,r)=>n+r.h,0),obstacles:obstacles.length,people:window.peopleCount,cars:window.carCount,camera:camera.position.toArray()}),frame:()=>canvas.toDataURL('image/jpeg',.958)};
 if(!isTest&&typeof interact==='function')interact()

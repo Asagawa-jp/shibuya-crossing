@@ -69,16 +69,56 @@ function makeStreetAudio(rate=24000) {
   }
  }
 }
-// Synthesize the entire stereo field without any recordings.
-function mixStreet9(){
- const gen=makeStreetAudio(48000);
- return (left,right,start,listener)=>gen(left,right,0,left.length,start,listener)
+// Both sources are PCM decoded from DJI 0287. No network requests, media-element
+// clocks, compressed-audio priming samples or auto-play outside a user gesture.
+function readStreetPCM(id){
+ const bytes=atob(document.getElementById(id).textContent.trim());
+ const pcm=new Int16Array(bytes.length/2),buf=new Uint8Array(pcm.buffer);
+ for(let i=0;i<buf.length;i++)buf[i]=bytes.charCodeAt(i);
+ return pcm
+}
+function mixStreet9(field,bed){
+ const rate=48000,ramp=x=>Math.max(0,Math.min(1,x));
+ const smooth=x=>{let k=ramp(x);return k*k*(3-2*k)};
+ const gen=makeStreetAudio(rate);
+ let amount=null,walking=0,space=0;
+ return (l,r,start,q)=>{
+  const radius=Math.hypot(q.x,Math.max(-q.d,0,q.d-33));
+  const distance=Math.hypot(q.x,q.d);
+  const level=1-smooth((radius-9)/45),away=smooth(distance/23);
+  const move=ramp(q.speed/2.18);
+  if(amount===null){amount=level;space=away}
+  gen(l,r,0,l.length,start,q);
+  let at=Math.round(start*rate);
+  for(let i=0;i<l.length;i++,at++){
+   let n=(at%(68*rate)+68*rate)%(68*rate),t=n/rate;
+   // The 25 s recording runs uninterrupted through the light change.
+   // During the rest of the cycle a subdued section of crowd tone plays
+   // under the spatial street synth. Never loop the whistle on red.
+   let env=(1-smooth((t-24.49)/.51))*smooth(t/.07);
+   amount+=(level-amount)*.000096;walking+=(move-walking)*.000123;space+=(away-space)*.000089;
+   let weight=env*amount*(1-.11*space);
+   let room=Math.sqrt(Math.max(0,1-weight*weight));
+   let dry=n*2,j=(Math.floor(at/2)%(bed.length/2))*2;
+   if(j<0)j+=bed.length;
+   let j2=(j+2)%bed.length;
+   let bg=room*(.88-.37*(1-amount)),city=room*(.33+.35*(1-amount))+.07*walking;
+   let side=1-.38*space;
+   let a=(field[dry]||0)/32768,b=(field[dry+1]||0)/32768;
+   let mid=(a+b)*.5,diff=(a-b)*.5*side;
+   let heel=(Math.sin(2*Math.PI*148*t)+.55*Math.sin(2*Math.PI*87*t))*Math.exp(-32*((t*1.99)%1))*.013*walking;
+   let roomL=(at%2?(bed[j]+bed[j2])*.5:bed[j])/32768;
+   let roomR=(at%2?(bed[j+1]+bed[j2+1])*.5:bed[j+1])/32768;
+   l[i]=weight*(mid+diff)+bg*roomL+city*l[i]+heel;
+   r[i]=weight*(mid-diff)+bg*roomR+city*r[i]+heel
+  }
+ }
 }
 function startSound(p){
  const ctx=new (window.AudioContext||window.webkitAudioContext)(),master=ctx.createGain();
  master.gain.value=.76;master.connect(ctx.destination);
-
- let mix=mixStreet9(),next=ctx.currentTime+.02,cursor=p.t,lastMeters=p.meters,live=new Set();
+ const field=readStreetPCM('street-audio'),bed=readStreetPCM('street-bed');
+ let mix=mixStreet9(field,bed),next=ctx.currentTime+.02,cursor=p.t,lastMeters=p.meters,live=new Set();
  const size=3840,span=size/48000;
  let speed=0;
  function flush(){
@@ -89,7 +129,7 @@ function startSound(p){
    v.src.stop(now+.013)
   }
   live.clear();next=now+.014;cursor=p.t;lastMeters=p.meters;speed=0;
-  mix=mixStreet9()
+  mix=mixStreet9(field,bed)
  }
  function feed(){
   if(ctx.state!=='running')return;

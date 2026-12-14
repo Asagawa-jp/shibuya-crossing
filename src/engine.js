@@ -22,6 +22,29 @@ paper.anisotropy=4;
 // Offset U by two so portions, awning lights and curved signs use the same surface pipeline.
 const typeSheet=document.createElement('canvas');typeSheet.width=typeSheet.height=2048;
 const typeMap=new T.CanvasTexture(typeSheet);typeMap.anisotropy=4;
+// Third sheet: billboard artwork recreated from the footage (Nano Banana 3 in Flow). U is offset by four.
+const screenSheet=document.createElement('canvas');screenSheet.width=screenSheet.height=2048;
+const screenArt=screenSheet.getContext('2d'),screenMap=new T.CanvasTexture(screenSheet);screenMap.anisotropy=8;
+let screenX=0;
+function padTile(g,src,x,y,w,h,p=6){g.drawImage(src,x,y,w,1,x,y-p,w,p);g.drawImage(src,x,y+h-1,w,1,x,y+h,w,p);g.drawImage(src,x,y-p,1,h+2*p,x-p,y-p,p,h+2*p);g.drawImage(src,x+w-1,y-p,1,h+2*p,x+w,y-p,p,h+2*p)}
+function screenTile(w,h,draw){
+ const x=screenX+6,y=6;screenX+=w+12;
+ if(screenX>2048||h+12>2048)throw Error('Screen sheet full at '+screenX);
+ screenArt.save();screenArt.translate(x,y);screenArt.beginPath();screenArt.rect(0,0,w,h);screenArt.clip();draw(screenArt,w,h);screenArt.restore();
+ padTile(screenArt,screenSheet,x,y,w,h);
+ return [4+x/2048,1-(y+h)/2048,4+(x+w)/2048,1-y/2048]
+}
+// Hidden <img> tags in the page carry the artwork; they finish loading before the window load event.
+function onShot(id,use){const img=$('scr-'+id);if(!img)return;const go=()=>{if(img.naturalWidth)use(img)};if(img.complete)go();else img.addEventListener('load',go,{once:true})}
+function shotInto(region,id,box=[0,0,1,1],under=null){
+ onShot(id,img=>{
+  const x=(region[0]-4)*2048,y=(1-region[3])*2048,w=(region[2]-region[0])*2048,h=(region[3]-region[1])*2048;
+  if(under&&under[0]==='#'){screenArt.fillStyle=under;screenArt.fillRect(x,y,w,h)}
+  else if(under){const side=$('scr-'+under);if(side&&side.complete&&side.naturalWidth)screenArt.drawImage(side,x,y,w,h)}
+  screenArt.drawImage(img,x+box[0]*w,y+box[1]*h,(box[2]-box[0])*w,(box[3]-box[1])*h);
+  padTile(screenArt,screenSheet,x,y,w,h);screenMap.needsUpdate=true
+ })
+}
 let extraRows=[];
 function extraTile(w,h,paint){
  const W=w+12,H=h+12;
@@ -51,12 +74,12 @@ function tile(w,h,draw){
 let clock={value:0},fixture=null;
 const signPlanes=[],litFaces=[],mainLamp=new T.Vector3(),hoodAxis=new T.Vector2(),lampsOn={value:1};
 
-const basic=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{map:{value:paper},extraSheet:{value:typeMap},secondAd:{value:duskArtwork()},notices:{value:noticeReel()},time:clock,mainLamp:{value:mainLamp},hoodAxis:{value:hoodAxis},lampsOn},vertexShader:`
+const basic=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{map:{value:paper},extraSheet:{value:typeMap},screenSheet:{value:screenMap},secondAd:{value:duskArtwork()},notices:{value:noticeReel()},time:clock,mainLamp:{value:mainLamp},hoodAxis:{value:hoodAxis},lampsOn},vertexShader:`
 attribute vec3 tint;attribute vec4 photometry;attribute float mode;
 varying vec3 col;varying vec4 rel;varying float wy;varying vec2 wpos;varying vec2 tex;varying float flag,depth;
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;depth=-p.z;wpos=vec2(position.x,-position.z);col=tint;tex=uv;wy=position.y;rel=photometry;flag=mode;}`,
 fragmentShader:`
-uniform sampler2D map,secondAd,extraSheet,notices;uniform float time;
+uniform sampler2D map,secondAd,extraSheet,notices,screenSheet;uniform float time;
 uniform vec3 mainLamp;uniform vec2 hoodAxis;uniform float lampsOn;
 float sq(float a){return a*a;}
 // rel = tangent offset, distance below hood, half spacing, reach of arm (metres).
@@ -136,7 +159,7 @@ void main(){
    c*=.84+.16*smoothstep(.06,.23,abs(sin(p.x*.99+.02*p.y)));
   }
  }
- if(flag>.5){vec4 item=tex.x>1.5?texture2D(extraSheet,tex-vec2(2.,0.)):texture2D(map,tex);if(item.a<.38) discard;c*=item.rgb;
+ if(flag>.5){vec4 item=tex.x>3.5?texture2D(screenSheet,tex-vec2(4.,0.)):tex.x>1.5?texture2D(extraSheet,tex-vec2(2.,0.)):texture2D(map,tex);if(item.a<.38) discard;c*=item.rgb;
  if(flag>1.5&&flag<5.5){float t=time+flag*2.;
  c*=.966+.034*sin(t*2.7+tex.y*79.);
  if(flag<2.5&&rel.z>.99){
@@ -250,7 +273,7 @@ function quad(a,b,c,d,k,tex=null,mode=1,top=null){
  if(isTest&&tex){
   const tag=lettering.get(tex);
   if(tag||Object.values(ads).includes(tex)||tex[0]>=ads.bloom?.[0]&&tex[2]<=ads.bloom?.[2]&&tex[1]>=ads.bloom?.[1]&&tex[3]<=ads.bloom?.[3]){
-   let board={name:tag?.txt||'poster',vertical:!!tag?.vertical,a,b,c,d,lit:!!fixture};
+   let board={name:tag?.txt||'poster',vertical:!!tag?.vertical,a,b,c,d,lit:!!fixture,tex};
    signPlanes.push(board)
   }
  }

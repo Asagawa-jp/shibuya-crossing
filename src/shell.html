@@ -7,6 +7,7 @@
 <meta name="description" content="从 25 秒涩谷实拍出发，走进 WebGL 重建的东京夜晚。戴上耳机，等下一次绿灯。">
 <meta property="og:title" content="涩谷夜行 · Shibuya Crossing">
 <meta property="og:description" content="等一盏绿灯，走进镜头里的涩谷。电脑、手机均可直接试玩。">
+<meta property="og:image" content="https://chin-usen.github.io/shibuya-crossing/night.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%2306080d'/%3E%3Cpath d='M11 47L23 17H31L19 47M24 47L36 17H44L32 47M37 47L49 17H57L45 47' fill='%235ef2bd'/%3E%3C/svg%3E">
 <title>涩谷夜行 · Shibuya Crossing</title>
@@ -80,6 +81,9 @@ button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:5px}
 <div id="pad"><div id="knob"></div></div>
 <div id="keys"><button id="jump" aria-label="切换街区">街区 ›</button><button id="replay" aria-label="回放二十五秒实拍机位">▶</button><button id="home" aria-label="回到实拍机位">↺</button><button id="mute" aria-label="声音">♫</button></div>
 <div id="help" role="status"></div><div id="notice" role="alert"></div>
+<div id="shots" hidden><!--SHOTS--></div>
+<script type="application/octet-stream" id="street-audio">__FIELD9__</script>
+<script type="application/octet-stream" id="street-bed">__ROOM9__</script>
 <script>/*ENGINE*/</script>
 <script>
 'use strict';
@@ -87,6 +91,7 @@ try{
 /*APP*/
 if(!isTest){
  $('welcome').hidden=false;
+ Promise.allSettled([...document.images].map(i=>i.decode())).then(()=>{if(!player.live)draw(0)});
 }
 }catch(error){
  document.getElementById('notice').innerHTML='无法载入 3D 街景。请使用支持 WebGL 2 的浏览器，或开启硬件加速后刷新。<br><a href="">重新载入</a>';

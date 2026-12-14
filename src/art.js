@@ -20,7 +20,7 @@ function wristwatch(g){
  label(g,'10',-19,-28,57,'#fffdf6',103,'Arial',800);label(g,'08',-19,21,57,'#fffdf6',103,'Arial',800);
  label(g,'20',48,-5,23,'#eafff6',45,'Arial',800)
 }
-function ad(style,w,h){return tile(w,h,(g,W,H)=>{
+function ad(style,w,h,place=tile){return place(w,h,(g,W,H)=>{
  if(style==='bulletin'){notice(g,W,H);return}
  g.scale(W/600,H/800);
  const form=({bloom:.334,mint:.673,tea:.38,sky:3.31,pink:1.28,neon:1.156})[style];
@@ -163,7 +163,13 @@ function type(txt,bg,fg,w=320,h=84,font='sans-serif',vertical=h>w*1.85,allocate=
 function portion(t,a,b,l=0,h=1){return [mix(t[0],t[2],a),mix(t[1],t[3],l),mix(t[0],t[2],b),mix(t[1],t[3],h)]}
 const ads={};
 function paint(){
- for(let [style,w,h] of [['bloom',400,1024],['neon',900,590],['bulletin',720,360],['mint',424,594],['tea',336,720],['sky',640,460],['pink',442,392]])ads[style]=ad(style,w,h);
+ for(let [style,w,h] of [['bloom',400,1024],['neon',900,590],['bulletin',720,360],['mint',424,594],['tea',336,720],['sky',640,460],['pink',442,392]])ads[style]=ad(style,w,h,style==='mint'||style==='tea'?(w,h,draw)=>screenTile(w*1.5,h*1.5,(g,W,H)=>{g.scale(1.5,1.5);draw(g,w,h)}):tile);
+ // The corner poster, the column screens: footage artwork, footage crop boxes in tile units.
+ {const b=ads.bloom,l=b[0]*4096,t=(1-b[3])*4096,w=(b[2]-b[0])*4096,h=(b[3]-b[1])*4096;
+  ads.magnet=screenTile(600,1536,(g,W,H)=>{g.drawImage(atlas,l,t,w,h,0,0,W,H)})}
+ shotInto(ads.magnet,'magnet',[0,0,.93,1],'#d9d6de');
+ shotInto(ads.mint,'mint',[0,10/594,394/424,1],'#050507');
+ shotInto(ads.tea,'tea',[44/336,0,1,1],'tea-side');
  ads.marble=tile(1536,576,(g,w,h)=>{
   fill(g,grad(g,['#29252b','#413d40','#65595e','#756674'],w,0),0,0,w,h);
   glow(g,1353,327,288,'#f1dce4a0');
@@ -394,5 +400,9 @@ function duskArtwork(){
   let line=[[0,1536]];for(let j=0;j<=64;j++)line.push([j*8,1270+i*53+33*sin(j*.145+i*5)+18*sin(j*.054+i*12)+2*sin(j*32)]);
   line.push([512,1536]);path(g,line,['#0f46a7','#17408f','#12397d','#0d275d'][i],0,true)
  }
- return new T.CanvasTexture(sheet)
+ const map=new T.CanvasTexture(sheet);
+ // Footage sky and Fuji, placed where each column screen samples the panorama (mean drift of the pan).
+ onShot('dusk-top',img=>{g.drawImage(img,0,92,512,579);map.needsUpdate=true});
+ onShot('dusk-bottom',img=>{g.drawImage(img,72,740,329,710);map.needsUpdate=true});
+ return map
 }

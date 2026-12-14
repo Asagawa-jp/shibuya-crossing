@@ -81,7 +81,7 @@ function mall(){
  for(let j=0;j<16;j++){
   let a=arc[j],b=arc[j+1];
   for(let [y,t] of [[7.8,11.1],[12,14.46],[15.37,17.88],[18.79,21.42],[22.33,25]])panel(a,b,y,t,portion(ads.marble,.91+j*.005,.915+j*.005,(y-7.8)/17.2,(t-7.8)/17.2),.97-j*.024,.036);
-  if(j>=3&&j<14){let u=lerp([-19,43.67],a,1.049),v=lerp([-19,43.67],b,1.049);wall(u,v,8.94,21.11,0xc3bed4,portion(ads.bloom,(j-3)/11,(j-2)/11));
+  if(j>=3&&j<14){let u=lerp([-19,43.67],a,1.049),v=lerp([-19,43.67],b,1.049);wall(u,v,8.94,21.11,0xc3bed4,portion(ads.magnet,(j-3)/11,(j-2)/11));
    for(let y of [8.86,21.115])band(u,v,y,.097,.02,.063,j<10?0xc3bdc3:0x93888a);
    if(j===3||j===13){
     let e=lerp(u,v,j===3?.001:.999),f=lerp(u,v,j===3?.16:.84);
@@ -451,7 +451,7 @@ function detailPass(){
   let c=lerp(sideBlock[0],sideA,.68+k*.019);
   pole(c[0],c[1]-.12,8.29,24.7,.027,0x24212c,4)
  }
- let a=lerp(sideBlock[0],sideA,.86);panel(a,sideA,8.76,23.42,ads.bloom,.23,.19);
+ let a=lerp(sideBlock[0],sideA,.86);panel(a,sideA,8.76,23.42,ads.magnet,.23,.19);
  for(let y=9;y<31;y+=2.84)band(a,sideA,y,.086,.22,.03,0x303139);
  pole(-14.41,45,33.77,2.31,.055,0x4a414c);
  // Cluster lamps along the far carriageway and passing glints in the glazing.

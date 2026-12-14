@@ -10,6 +10,7 @@ function ledProgramme(a,b,lo,hi,z,east=false){
   g.restore()
  }
  const sampler=new T.CanvasTexture(film);sampler.anisotropy=4;
+ (east?['east0','east1','east2','east3','east4','dip']:['west0','west1','west2','west3']).forEach((id,k)=>onShot(id,img=>{g.drawImage(img,0,height*k,width,height);sampler.needsUpdate=true}));
  const program=new T.ShaderMaterial({uniforms:{reel:{value:sampler},time:clock},side:T.DoubleSide,
   vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`
